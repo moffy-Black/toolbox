@@ -1,0 +1,25 @@
+[tools]
+go = "latest"
+
+[tasks.build]
+run = '''
+VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo "dev")
+go build -ldflags "-X main.version=$VERSION" -o bin/devtoolbox-mcp ./cmd/devtoolbox-mcp/
+'''
+
+[tasks.test]
+run = "go test -v -race -count=1 ./..."
+
+[tasks.lint]
+run = "golangci-lint run ./..."
+
+[tasks.clean]
+run = "rm -rf bin/"
+
+[tasks.install]
+depends = ["build"]
+run = "cp bin/devtoolbox-mcp $GOPATH/bin/"
+
+[tasks.inspector]
+depends = ["build"]
+run = "npx @modelcontextprotocol/inspector bin/devtoolbox-mcp"
